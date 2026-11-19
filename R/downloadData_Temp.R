@@ -65,7 +65,15 @@ downloadData_Temp <- function(minYear,
     
     res <- httr::GET(url, timeout(seconds = 30))
     dat <- jsonlite::fromJSON(rawToChar(res$content))
-    data_list[[coord]] <- dat
+    
+    if("Data" %in% names(dat)) {
+      data_list[[coord]] <- dat
+    } else {
+      cat("No data for:", coord, "\n")
+      data_list[[coord]] <- list(
+        Data = rep(NA_real_, length(dates))
+      )
+    }
   }
   
   coord_lookup <- coords_df %>%
@@ -73,24 +81,23 @@ downloadData_Temp <- function(minYear,
   
   df.temp_raw <- bind_rows(
     lapply(names(data_list), function(coord){
-      
       idx <- match(coord, coord_lookup$utm_coord)
-      
       data.frame(
         grid_id = coord_lookup$grid_id[idx],
         spatialUnit = coord_lookup$spatialUnit[idx],
         pointID = coord_lookup$pointID[idx],
         Coordinate = coord,
         Date = dates,
-        Value = data_list[[coord]]$Data
+        Value = val
       )
     })
   )
   
+  
   df.temp <- df.temp_raw %>%
     group_by(grid_id, spatialUnit, Date) %>%
-    summarise(
-      Value = mean(Value, na.rm = TRUE),
+    summarise(Value = if(all(is.na(Value))) NA_real_
+      else mean(Value, na.rm = TRUE),
       .groups = "drop"
     )
   
