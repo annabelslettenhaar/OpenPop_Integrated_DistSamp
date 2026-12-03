@@ -300,7 +300,9 @@ writeModelCode_grid <- function(survVarT, telemetryData){
         # for (t in 1:N_years){ 
         
         if(fitRodentCov){
-          R_year[x, g, 1:N_years] <- exp(log(Mu.R[x]) + betaR.R[x]*RodentOcc[x, g, 1:N_years] + 
+          R_year[x, g, 1:N_years] <- exp(log(Mu.R[x]) + 
+                                           # betaR.R[x]*RodentOcc[x, g, 1:N_years] + 
+                                           betaR.R[x]*RodentOcc[x, 1:N_years] +
                                            MTemp_on * betaMTemp * MeanTemp[x, g] +
                                            TempA_on * betaTempA * TempAnom[x, g, 1:N_years] +
                                            epsT.R[1:N_years] + epsR.R[x, 1:N_years])
@@ -474,13 +476,22 @@ writeModelCode_grid <- function(survVarT, telemetryData){
     # COVARIATE IMPUTATION MODELS #
     ###############################
     
+    # if(fitRodentCov){
+    #   for(x in 1:N_areas){
+    #     for (g in 1:N_grid[x]){
+    #       for (t in 1:N_years){
+    #       
+    #       RodentOcc[x, g, t] ~ dnorm(mean = 0, sd = 1)
+    #       }
+    #     }
+    #   }
+    # }
+    
     if(fitRodentCov){
       for(x in 1:N_areas){
-        for (g in 1:N_grid[x]){
           for (t in 1:N_years){
-          
-          RodentOcc[x, g, t] ~ dnorm(mean = 0, sd = 1)
-          }
+            
+            RodentOcc[x, t] ~ dnorm(mean = 0, sd = 1)
         }
       }
     }
