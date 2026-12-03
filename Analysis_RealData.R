@@ -51,8 +51,8 @@ survVarT <- TRUE
 fitRodentCov <- TRUE
 
 # Other covariates
-fitMeanTemp <- FALSE
-fitTempAnom <- FALSE
+fitMeanTemp <- TRUE
+fitTempAnom <- TRUE
 fitPCA1 <- TRUE
 fitPCA2 <- TRUE
 # Add more if more arrive
@@ -85,6 +85,7 @@ if(downloadData){
 localities <- listLocations()
 # areas <- listAreas()
 areas <- listAreas()[c(5, 17, 34)]
+# areas <- listAreas()[c(5, 12, 13, 15, 20, 23, 27, 34, 37, 39)]
 minYear <- 2013
 maxYear <- 2018
 
@@ -140,6 +141,7 @@ mapview(LT_data$d_spatial,
 # X <- sm[[1]]$X # matrix dimensions
 # K <- ncol(X)
 
+
 # SET UP SPATIAL GRID #
 #---------------------#
 
@@ -150,14 +152,16 @@ d_grid <- setupGrid(d_trans = LT_data$d_trans,
                     gridOnlyTransects = gridOnlyTransects,
                     grid_cell_size = 5000)
 
-# WRANGLE SPRING TEMP #
+
+# WRANGLE COVARIATES #
 #---------------------#
 
-d_temp_raw <- downloadData_Temp(minYear = 2013,
-                                maxYear = 2018,
-                                grid_poly = d_grid$grid_poly)
-
-saveRDS(d_temp_raw, file = "data/d_temp_raw")
+## Spring temperature
+# d_temp_raw <- downloadData_Temp(minYear = minYear,
+#                                 maxYear = maxYear,
+#                                 grid_poly = d_grid$grid_poly)
+# 
+# saveRDS(d_temp_raw, file = "data/d_temp_raw_comparison")
 
 d_temp <- wrangleData_Temp(minYear = minYear,
                            maxYear = maxYear,
@@ -170,18 +174,14 @@ d_temp <- wrangleData_Temp(minYear = minYear,
                            )
 
 
-# WRANGLE RODENT DATA #
-#---------------------#
-
-## Load and reformat rodent data
+## Rodents
 d_rodent <- wrangleData_Rodent(duplTransects = duplTransects,
                                #localities = localities,
                                areas = areas,
                                areaAggregation = areaAggregation,
                                minYear = minYear, maxYear = maxYear)
 
-# WRANGLE PCA COVARIATE DATA #
-#----------------------------#
+## PCA habitat covariates
 
 ## PCA covariates from Bakkestuen et al. 2008
 ## Maps owned by NINA, shared by Lasse
@@ -245,7 +245,7 @@ model_setup <- setupModel(modelCode = modelCode,
                           # niter = 200000,
                           niter = 20000,
                           # nthin = 30,
-                          nthin = 5,
+                          nthin = 10,
                           # nburn = 111000,
                           nburn = 10000)
 
@@ -290,11 +290,12 @@ if(!parallelMCMC){
   
   ## Run chains in parallel
   t.start <- Sys.time()
-  IDSM.out <- parLapply(cl = this_cluster, 
-                            X = per_chain_info, 
-                            fun = runMCMC_allcode, 
+  IDSM.out <- parLapply(cl = this_cluster,
+                            X = per_chain_info,
+                            fun = runMCMC_allcode,
                             model_setup = model_setup,
                             input_data = input_data)
+  
   Sys.time() - t.start
   
   
@@ -302,6 +303,7 @@ if(!parallelMCMC){
   
 }
 
+saveRDS(IDSM.out, file = "ModelComparison17-11_climhabROD.rds")
 
 # Quick check whether the spline is doing something: 
 samples <- as.matrix(IDSM.out)
@@ -314,7 +316,7 @@ hist(spatial_mean,
      breaks = 20,
      main = "Posterior mean spatial effects")
 
-saveRDS(IDSM.out, file = "SpatialDensityRecruitment_SpringTemp_shortrun.rds")
+
 
 
 # TIDY UP POSTERIOR SAMPLES #
