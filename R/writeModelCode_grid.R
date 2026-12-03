@@ -113,8 +113,10 @@ writeModelCode_grid <- function(survVarT, telemetryData){
         for(g in 1:N_grid[x]){
           
           ## Adult densities
-          # Density[x, 2, j, t] <- sum(Density[x, 1:N_ageC, j, t-1])*S[x, t-1]
-          Density[x, 2, g, t] <- sum(Density[x, 1:N_ageC, g, t-1])*S[x, t-1]
+          # Density[x, 2, j, t] <- sum(Density[x, 1:N_ageC, j, t-1])*S[x, t-1] # The original version
+          # Density[x, 2, g, t] <- sum(Density[x, 1:N_ageC, g, t-1])*S[x, t-1] # The grid-level version
+          Density[x, 2, g, t] <- sum(Density[x, 1:N_ageC, g, t-1])*S[x, g, t-1] # The grid-level version with grid-level survival
+          
           
           ## Juvenile densities
           # if(R_perF){
@@ -269,11 +271,23 @@ writeModelCode_grid <- function(survVarT, telemetryData){
       
       logit(Mu.S[x]) <- mu.S[x]
       
-      if(survVarT){
-        logit(S[x, 1:(N_years-1)]) <- logit(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
-      }else{
-        S[x, 1:(N_years-1)] <- Mu.S[x]
-      }
+      # Original version
+      # if(survVarT){
+      #   logit(S[x, 1:(N_years-1)]) <- logit(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
+      # }else{
+      #   S[x, 1:(N_years-1)] <- Mu.S[x]
+      # }
+      
+      # Grid-level survival rates
+      for (g in 1:N_grid[x]){
+          if(survVarT){
+            logit(S[x, g, 1:(N_years-1)]) <- logit(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
+          }else{
+            S[x, g, 1:(N_years-1)] <- Mu.S[x]
+          }
+
+      } # g
+      
     } # x
     
     

@@ -79,7 +79,8 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
   sigmaR.S <- runif(1, 0.05, 0.2)
   
   Mu.S <- rep(NA, N_areas)
-  S <-  matrix(NA, nrow = N_areas, ncol = N_years-1)
+  # S <-  matrix(NA, nrow = N_areas, ncol = N_years-1)
+  S <- array(NA, dim = c(N_areas, max(N_grid), N_years-1))
   
   if(survVarT){
     epsT.S <- rep(0, N_years-1)
@@ -92,9 +93,17 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
     epsR.S <- matrix(0, nrow = N_areas, ncol = N_years-1)
   }
   
+  # for(x in 1:N_areas){
+  #   Mu.S[x] <- plogis(mu.S[x])
+  #   S[x, 1:(N_years-1)] <- plogis(qlogis(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)])
+  # }
+  
   for(x in 1:N_areas){
     Mu.S[x] <- plogis(mu.S[x])
-    S[x, 1:(N_years-1)] <- plogis(qlogis(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)])
+    for(g in 1:N_grid[x]){
+      S[x, g, 1:(N_years-1)] <- plogis(qlogis(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)])
+    }
+    
   }
 
   ## Area-specific reproductive parameters
@@ -266,7 +275,8 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
         #   Density[x, 1, g, t] <- Density[x, 2, g, t]*R_year[x, t] # Juveniles
         # }
         
-        Density[x, 2, g, t] <- sum(Density[x, 1:N_ageC, g, t-1])*S[x, t-1] # Adults
+        # Density[x, 2, g, t] <- sum(Density[x, 1:N_ageC, g, t-1])*S[x, t-1] # Adults
+        Density[x, 2, g, t] <- sum(Density[x, 1:N_ageC, g, t-1])*S[x, g, t-1] # Adults
         
         if(R_perF){
           Density[x, 1, g, t] <- (Density[x, 2, g, t]/2)*R_year[x, g, t] # Juveniles 
@@ -296,12 +306,13 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
   N_tot_exp <- matrix(NA, nrow = N_areas, ncol = N_years)
   
   for(x in 1:N_areas){
-    # for (t in 1:N_years){
+    for (t in 1:N_years){
     #   N_tot_exp[x, t] <- sum(N_exp[x, 1, 1:N_sites[x], t] + N_exp[x, 2, 1:N_sites[x], t])    ## Summing up expected number of birds in covered area; 
     # }
-    
-    N_tot_exp[x, t] <- sum(N_exp_segment[x, 1, 1:N_segments[x], t] + N_exp_segment[x, 2, 1:N_segments[x], t])
+      N_tot_exp[x, t] <- sum(N_exp_segment[x, 1, 1:N_segments[x], t] + N_exp_segment[x, 2, 1:N_segments[x], t])
+    }
   }
+  
   
   ## Area-, year-, and age-class specific density (for monitoring)
   meanDens <- array(NA, dim = c(N_areas, N_ageC, N_years))
