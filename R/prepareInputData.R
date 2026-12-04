@@ -609,6 +609,10 @@ prepareInputData <- function(d_trans, d_obs, d_rodent, d_pca,
     # SpringTemp_sdCov = d_temp$sd,
     TempAnom = d_temp$TempAnom,
     
+    ## Growing degree days (GDD) covariate
+    MeanGDD = d_temp$MeanGDD,
+    GDDAnom = d_temp$GDDAnom,
+    
     ## PCA habitat information 
     PCA1 = d_pca$PCA1,
     PCA2 = d_pca$PCA2,
@@ -646,7 +650,9 @@ prepareInputData <- function(d_trans, d_obs, d_rodent, d_pca,
                    A = input.data$A,
                    RodentOcc = input.data$RodentOcc,
                    MeanTemp = input.data$MeanTemp,
-                   TempAnom = input.data$TempAnom
+                   TempAnom = input.data$TempAnom,
+                   MeanGDD = input.data$MeanGDD,
+                   GDDAnom = input.data$GDDAnom
                    # X_spatial = X_spatial
                    # X_grid = X_grid,
                    )

@@ -144,6 +144,10 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
   betaMTemp <- 0
   betaTempA <- 0
   
+  # GDD covariate slopes
+  betaMGDD <- 0
+  betaGDDA <- 0
+  
   ## PCA covariate slopes
   betaPCA1 <- 0
   betaPCA2 <- 0
@@ -371,6 +375,8 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
     
     betaMTemp = betaMTemp,
     betaTempA = betaTempA,
+    betaMGDD = betaMGDD,
+    betaGDDA = betaGDDA,
     betaPCA1 = betaPCA1,
     betaPCA2 = betaPCA2
     # sigma.beta.D1 = sigma.beta.D1,

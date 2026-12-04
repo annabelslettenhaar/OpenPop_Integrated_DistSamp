@@ -281,7 +281,10 @@ writeModelCode_grid <- function(survVarT, telemetryData){
       # Grid-level survival rates
       for (g in 1:N_grid[x]){
           if(survVarT){
-            logit(S[x, g, 1:(N_years-1)]) <- logit(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
+            # logit(S[x, g, 1:(N_years-1)]) <- logit(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
+            logit(S[x, g, 1:(N_years-1)]) <- logit(Mu.S[x]) + 
+                                                betaMGDD * MeanGDD[x, g] + betaGDDA * GDDAnom [x, g, 1:(N_years-1)] +
+                                                epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
           }else{
             S[x, g, 1:(N_years-1)] <- Mu.S[x]
           }
@@ -457,9 +460,12 @@ writeModelCode_grid <- function(survVarT, telemetryData){
     }
     
     ## Spring temperature on recruitment
-    
     betaMTemp ~ dunif(-5, 5) # mean temperature per grid cell (spatial effect)
     betaTempA ~ dunif(-5, 5) # temperature anomaly per year (temporal effect)
+    
+    ## GDD on survival
+    betaMGDD ~ dunif(-5, 5)
+    betaGDDA ~ dunif(-5, 5)
     
     ## PCA habitat descriptors
     betaPCA1 ~ dunif(-2, 2)
