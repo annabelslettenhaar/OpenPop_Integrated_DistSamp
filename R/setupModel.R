@@ -39,10 +39,12 @@ setupModel <- function(modelCode, customDist,
               "R_year", "Mu.R", "h.Mu.R", "h.sigma.R", "sigmaT.R", "sigmaR.R",
               "sigma", "mu.dd", "h.mu.dd", "h.sigma.dd", "sigmaT.dd", "sigmaR.dd",
               "meanDens", "Density",
-              "betaMTemp", "betaTempA",
-              "betaPCA1", "betaPCA2",
+              "betaMGDD", "betaGDDA", # create toggles for this later
+              "betaMSD", "betaSDA", # create toggles for this later
               "Mu.D1", "sigma.D",
-              "S", "Mu.S", "h.Mu.S", "h.sigma.S"
+              "S", 
+              "Mu.S", "h.Mu.S", "h.sigma.S",
+              "eps.D1"
               #"spatial.D1", "sigma.beta.D1"
               )
   
@@ -59,7 +61,16 @@ setupModel <- function(modelCode, customDist,
     resvar.idx <- which(params %in% c("sigmaR.R", "sigmaR.S", "sigmaR.dd"))
     params <- params[-c(hyperparam.idx, resvar.idx)]
   }
-  
+
+  ## Environmental covariate slopes
+  params <- c(
+    params,
+    if(fitMeanTemp) "betaMTemp",
+    if(fitTempAnom) "betaTempA",
+    if(fitPCA1) "betaPCA1",
+    if(fitPCA2) "betaPCA2"
+  )
+
   ## Simulate initial values
   #set.seed(initVals.seed)
   initVals <- list()
