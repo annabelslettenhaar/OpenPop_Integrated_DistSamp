@@ -88,7 +88,7 @@ downloadData_Temp <- function(minYear,
         pointID = coord_lookup$pointID[idx],
         Coordinate = coord,
         Date = dates,
-        Value = val
+        Value = data_list[[coord]]$Data
       )
     })
   )
