@@ -283,8 +283,9 @@ writeModelCode_grid <- function(survVarT, telemetryData){
           if(survVarT){
             # logit(S[x, g, 1:(N_years-1)]) <- logit(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
             logit(S[x, g, 1:(N_years-1)]) <- logit(Mu.S[x]) + 
-                                                betaMGDD * MeanGDD[x, g] + betaGDDA * GDDAnom [x, g, 1:(N_years-1)] +
-                                                epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
+              betaMGDD * MeanGDD[x, g] + betaGDDA * GDDAnom[x, g, 1:(N_years-1)] +
+              betaMSD * MeanSD[x, g] + betaSDA * SDAnom[x, g, 2:N_years] +
+              epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
           }else{
             S[x, g, 1:(N_years-1)] <- Mu.S[x]
           }
@@ -466,6 +467,10 @@ writeModelCode_grid <- function(survVarT, telemetryData){
     ## GDD on survival
     betaMGDD ~ dunif(-5, 5)
     betaGDDA ~ dunif(-5, 5)
+    
+    ## Snow depth on survival
+    betaMSD ~ dunif(-5, 5)
+    betaSDA ~ dunif(-5, 5)
     
     ## PCA habitat descriptors
     betaPCA1 ~ dunif(-2, 2)

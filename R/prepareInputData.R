@@ -613,6 +613,10 @@ prepareInputData <- function(d_trans, d_obs, d_rodent, d_pca,
     MeanGDD = d_temp$MeanGDD,
     GDDAnom = d_temp$GDDAnom,
     
+    ## Snow depth 
+    MeanSD = d_snow$MeanSD,
+    SDAnom = d_snow$SDAnom,
+    
     ## PCA habitat information 
     PCA1 = d_pca$PCA1,
     PCA2 = d_pca$PCA2,
@@ -652,7 +656,9 @@ prepareInputData <- function(d_trans, d_obs, d_rodent, d_pca,
                    MeanTemp = input.data$MeanTemp,
                    TempAnom = input.data$TempAnom,
                    MeanGDD = input.data$MeanGDD,
-                   GDDAnom = input.data$GDDAnom
+                   GDDAnom = input.data$GDDAnom,
+                   MeanSD = input.data$MeanSD,
+                   SDAnom = input.data$SDAnom
                    # X_spatial = X_spatial
                    # X_grid = X_grid,
                    )

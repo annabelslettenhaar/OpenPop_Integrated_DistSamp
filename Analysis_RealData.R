@@ -174,6 +174,23 @@ d_temp <- wrangleData_Temp(minYear = minYear,
                            d_temp_raw = readRDS("data/d_temp_raw")
                            )
 
+## Snow depth
+
+# d_snow_raw <- downloadData_SnowDepth(minYear = minYear,
+#                                 maxYear = maxYear,
+#                                 grid_poly = d_grid$grid_poly)
+# 
+# saveRDS(d_snow_raw, file = "data/d_snow_raw")
+
+d_snow <- wrangleData_Snow(minYear = minYear,
+                           maxYear = maxYear,
+                           areas = areas,
+                           grid_df = d_grid$grid_df,
+                           startday = 60, endday = 121,
+                           # d_temp_raw = d_temp_raw
+                           d_snow_raw = readRDS("data/d_snow_raw")
+)
+
 
 ## Rodents
 d_rodent <- wrangleData_Rodent(duplTransects = duplTransects,

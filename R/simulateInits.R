@@ -140,6 +140,9 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
     }
   }
   
+  # Covariate slopes #
+  #------------------#
+  
   ## Temperature covariate slope
   betaMTemp <- 0
   betaTempA <- 0
@@ -147,6 +150,10 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
   # GDD covariate slopes
   betaMGDD <- 0
   betaGDDA <- 0
+  
+  ## Snow depth slopes
+  betaMSD <- 0
+  betaSDA <- 0
   
   ## PCA covariate slopes
   betaPCA1 <- 0
@@ -377,6 +384,8 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
     betaTempA = betaTempA,
     betaMGDD = betaMGDD,
     betaGDDA = betaGDDA,
+    betaMSD = betaMSD,
+    betaSDA = betaSDA,
     betaPCA1 = betaPCA1,
     betaPCA2 = betaPCA2
     # sigma.beta.D1 = sigma.beta.D1,
