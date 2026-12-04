@@ -167,8 +167,9 @@ d_temp <- wrangleData_Temp(minYear = minYear,
                            maxYear = maxYear,
                            areas = areas,
                            grid_df = d_grid$grid_df,
-                           startday = 121,
-                           endday = 153,
+                           startday_ST = 121, endday_ST = 153,
+                           startday_GDD = 91, endday_GDD = 304,
+                           GDD_base = 0,
                            # d_temp_raw = d_temp_raw
                            d_temp_raw = readRDS("data/d_temp_raw")
                            )

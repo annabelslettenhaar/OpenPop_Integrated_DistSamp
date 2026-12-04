@@ -15,7 +15,13 @@
 #' @import purrr httr jsonlite
 #' @export
 
-wrangleData_Temp <- function(minYear, maxYear, areas, grid_df, startday, endday, d_temp_raw) {
+wrangleData_Temp <- function(minYear, maxYear, 
+                             areas, 
+                             grid_df, 
+                             startday_ST, endday_ST,
+                             startday_GDD, endday_GDD,
+                             d_temp_raw, 
+                             GDD_base) {
   
   # library(purrr)
   # library(httr)
@@ -63,16 +69,29 @@ wrangleData_Temp <- function(minYear, maxYear, areas, grid_df, startday, endday,
   maxYear <- d_temp_raw$maxYear
   df.temp <- d_temp_raw$df.temp_raw
   
-  ## Select only the spring/early chick period
+  ## Select only the spring/early chick period for spring temperature
   df.temp$julianday <- as.numeric(format(df.temp$Date,"%j"))
   springtemp <- df.temp %>%
-    filter(julianday >= startday, julianday <= endday)
+    filter(julianday >= startday_ST, julianday <= endday_ST)
   springtemp$Year <- as.numeric(format(springtemp$Date,"%Y"))
   
-  ## Get average temperature per grid cell and year
+  ## Select only the wider growing season for GDD
+  growingseason <- df.temp %>%
+    filter(julianday >= startday_GDD, julianday <= endday_GDD)
+  growingseason$Year <- as.numeric(format(growingseason$Date,"%Y"))
+  
+  ## Spring temperature summary dataframe
+  ## Get average spring temperature per grid cell and year
   springtemp_summary <- springtemp %>%
     group_by(grid_id, Year) %>%
     summarise(temp_mean = mean(Value, na.rm = TRUE), .groups = "drop") %>%
+    mutate(YearIdx = Year - minYear + 1)
+  
+  ## GDD summary dataframe
+  ## Summing the heat accumulation of days that have a mean temp above 0 degrees
+  gdd_summary <- growingseason %>%
+    group_by(grid_id, Year) %>%
+    summarise(gdd = sum(pmax(Value - GDD_base, 0), na.rm = TRUE), .groups = "drop") %>%
     mutate(YearIdx = Year - minYear + 1)
   
   ## Setup array x, g, t for easy input in nimble
@@ -83,7 +102,8 @@ wrangleData_Temp <- function(minYear, maxYear, areas, grid_df, startday, endday,
     dplyr::summarise(count = n())
   N_grid <- grid_count$count
   N_years <- length(minYear:maxYear)
-  temp_array <- array(0, dim = c(N_areas, max(N_grid), N_years))
+  temp_array <- array(0, dim = c(N_areas, max(N_grid), N_years)) # Spring temp array
+  gdd_array  <- array(0, dim = c(N_areas, max(N_grid), N_years)) # GDD array
   
   for(x in 1:N_areas){
     grid_area <- grid_df[grid_df$spatialUnit == areas[x], ]
@@ -91,16 +111,20 @@ wrangleData_Temp <- function(minYear, maxYear, areas, grid_df, startday, endday,
     N_grid_x <- nrow(grid_area)
     for(g in 1:N_grid_x){
       this_grid <- grid_area$grid_id[g]
-      temp_sub <- springtemp_summary[springtemp_summary$grid_id == this_grid, ]
+      temp_sub <- springtemp_summary[springtemp_summary$grid_id == this_grid, ] # Spring temp
+      gdd_sub <- gdd_summary[gdd_summary$grid_id == this_grid, ] # GDD
       for(t in 1:N_years){
         if(t %in% temp_sub$YearIdx){
-          temp_array[x,g,t] <- temp_sub$temp_mean[temp_sub$YearIdx == t]
+          temp_array[x,g,t] <- temp_sub$temp_mean[temp_sub$YearIdx == t] # Spring temp
+        }
+        if(t %in% gdd_sub$YearIdx){
+          gdd_array[x,g,t] <- gdd_sub$gdd[gdd_sub$YearIdx == t] #GDD
         }
       }
     }
   }
   
-  ## Long-term mean temperature per grid cell
+  ## Long-term mean spring temperature per grid cell
   mean_temp_array <- apply(temp_array, c(1,2), mean, na.rm = TRUE)
   
   ## Temperature anomalies
@@ -112,7 +136,7 @@ wrangleData_Temp <- function(minYear, maxYear, areas, grid_df, startday, endday,
     }
   }
   
-  ## Standardizing uitput (separately for mean and anomaly)
+  ## Standardizing spring temp (separately for mean and anomaly)
   mean_temp_mean <- mean(mean_temp_array, na.rm = TRUE)
   mean_temp_sd <- sd(mean_temp_array, na.rm = TRUE)
   mean_temp_std <- (mean_temp_array - mean_temp_mean) / mean_temp_sd
@@ -121,14 +145,49 @@ wrangleData_Temp <- function(minYear, maxYear, areas, grid_df, startday, endday,
   anom_sd <- sd(temp_anom_array, na.rm = TRUE)
   temp_anom_std <- (temp_anom_array - anom_mean) / anom_sd
   
+  
+  ## Long-term mean GDD per grid cell
+  mean_gdd_array <- apply(gdd_array, c(1,2), mean, na.rm = TRUE)
+  
+  ## GDD anomalies
+  gdd_anom_array <- array(NA, dim = dim(gdd_array))
+  
+  for(x in 1:N_areas){
+    for(g in 1:max(N_grid)){
+      gdd_anom_array[x,g,] <- gdd_array[x,g,] - mean_gdd_array[x,g]
+    }
+  }
+  
+  ## Standardize GDD mean
+  mean_gdd_mean <- mean(mean_gdd_array, na.rm = TRUE)
+  mean_gdd_sd <- sd(mean_gdd_array, na.rm = TRUE)
+  mean_gdd_std <- (mean_gdd_array - mean_gdd_mean) / mean_gdd_sd
+  
+  ## Standardize GDD anomalies
+  gdd_anom_mean <- mean(gdd_anom_array, na.rm = TRUE)
+  gdd_anom_sd <- sd(gdd_anom_array, na.rm = TRUE)
+  gdd_anom_std <- (gdd_anom_array - gdd_anom_mean) / gdd_anom_sd
+  
   return(
     list(
       MeanTemp = mean_temp_std,
       TempAnom = temp_anom_std,
-      meanTemp_mean = mean_temp_mean,
-      meanTemp_sd = mean_temp_sd,
-      anom_mean = anom_mean,
-      anom_sd = anom_sd,
+      
+      MeanGDD = mean_gdd_std,
+      GDDAnom = gdd_anom_std,
+      
+      # meanTemp_mean = mean_temp_mean,
+      # meanTemp_sd = mean_temp_sd,
+      # 
+      # meanGDD_mean = mean_gdd_mean,
+      # meanGDD_sd = mean_gdd_sd,
+      
+      # temp_anom_mean = anom_mean,
+      # temp_anom_sd = anom_sd,
+      # 
+      # gdd_anom_mean = gdd_anom_mean,
+      # gdd_anom_sd = gdd_anom_sd,
+      
       N_grid = N_grid,
       areas = areas))
 }
