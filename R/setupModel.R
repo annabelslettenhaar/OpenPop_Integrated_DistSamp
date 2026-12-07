@@ -51,7 +51,9 @@ setupModel <- function(modelCode, customDist,
               )
   
   if(survVarT){
-    params <- c(params, "sigmaT.S", "sigmaR.S")
+    params <- c(params, "sigmaT.S", 
+                # "sigmaR.S")
+                "sigmaG.S")
   }
   
   if(fitRodentCov){

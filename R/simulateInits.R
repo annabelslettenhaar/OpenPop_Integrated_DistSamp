@@ -77,7 +77,8 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
   mu.S <- EnvStats::rnormTrunc(N_areas, qlogis(h.Mu.S), sd = h.sigma.S)
 
   sigmaT.S <- runif(1, 0.05, 0.2)
-  sigmaR.S <- runif(1, 0.05, 0.2)
+  # sigmaR.S <- runif(1, 0.05, 0.2)
+  sigmaG.S <- runif(1, 0.05, 0.2)
   
   Mu.S <- rep(NA, N_areas)
   # S <-  matrix(NA, nrow = N_areas, ncol = N_years-1)
@@ -86,12 +87,14 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
   if(survVarT){
     epsT.S <- rep(0, N_years-1)
     #epsT.S <- rnorm(N_years-1, 0, sigmaT.S)
-    epsR.S <- matrix(0, nrow = N_areas, ncol = N_years-1)
+    # epsR.S <- matrix(0, nrow = N_areas, ncol = N_years-1)
+    epsG.S <- matrix(0, nrow = N_areas, ncol = max(N_grid))
     #epsR.S <- matrix(rnorm(N_areas*N_years, 0, sigmaR.S), nrow = N_areas, ncol = N_years)
     
   }else{
     epsT.S <- rep(0, N_years-1)
-    epsR.S <- matrix(0, nrow = N_areas, ncol = N_years-1)
+    # epsR.S <- matrix(0, nrow = N_areas, ncol = N_years-1)
+    epsG.S <- matrix(0, nrow = N_areas, ncol = max(N_grid))
   }
   
   # for(x in 1:N_areas){
@@ -102,7 +105,9 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
   for(x in 1:N_areas){
     Mu.S[x] <- plogis(mu.S[x])
     for(g in 1:N_grid[x]){
-      S[x, g, 1:(N_years-1)] <- plogis(qlogis(Mu.S[x]) + epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)])
+      S[x, g, 1:(N_years-1)] <- plogis(qlogis(Mu.S[x]) + epsT.S[1:(N_years-1)] + 
+                                         # epsR.S[x, 1:(N_years-1)])
+                                         epsG.S[x, g])
     }
     
   }
@@ -376,8 +381,10 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
     h.Mu.S = h.Mu.S,
     h.sigma.S = h.sigma.S,
     mu.S = mu.S, Mu.S = Mu.S, 
-    sigmaT.S = sigmaT.S, sigmaR.S = sigmaR.S,
-    epsT.S = epsT.S, epsR.S = epsR.S,
+    sigmaT.S = sigmaT.S, sigmaG.S = sigmaG.S,
+    # sigmaR.S = sigmaR.S,
+    epsT.S = epsT.S, epsG.S = epsG.S,
+    # epsR.S = epsR.S,
     epsA.S = mu.S - logit(h.Mu.S),
     
     Density = Density,

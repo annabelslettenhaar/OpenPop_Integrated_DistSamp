@@ -285,7 +285,9 @@ writeModelCode_grid <- function(survVarT, telemetryData){
             logit(S[x, g, 1:(N_years-1)]) <- logit(Mu.S[x]) + 
               betaMGDD * MeanGDD[x, g] + betaGDDA * GDDAnom[x, g, 1:(N_years-1)] +
               betaMSD * MeanSD[x, g] + betaSDA * SDAnom[x, g, 2:N_years] +
-              epsT.S[1:(N_years-1)] + epsR.S[x, 1:(N_years-1)]
+              epsT.S[1:(N_years-1)] + 
+              # epsR.S[x, 1:(N_years-1)]
+              epsG.S[x, g]
           }else{
             S[x, g, 1:(N_years-1)] <- Mu.S[x]
           }
@@ -387,7 +389,8 @@ writeModelCode_grid <- function(survVarT, telemetryData){
     
     if(survVarT){
       sigmaT.S ~ dunif(0, 5)
-      sigmaR.S ~ dunif(0, 5)
+      # sigmaR.S ~ dunif(0, 5)
+      sigmaG.S ~ dunif(0, 5)
     }
     
     # Detection
@@ -426,14 +429,14 @@ writeModelCode_grid <- function(survVarT, telemetryData){
       }
     }
     
-    for(x in 1:N_areas){
-      for (t in 1:(N_years-1)){
-        
-        if(survVarT){
-          epsR.S[x, t] ~ dnorm(0, sd = sigmaR.S)
-        }
-      }
-    }
+    # for(x in 1:N_areas){
+    #   for (t in 1:(N_years-1)){
+    #     
+    #     if(survVarT){
+    #       epsR.S[x, t] ~ dnorm(0, sd = sigmaR.S)
+    #     }
+    #   }
+    # }
     
     # # Site/transect variation
     # for(x in 1:N_areas){
@@ -447,6 +450,10 @@ writeModelCode_grid <- function(survVarT, telemetryData){
       for(g in 1:N_grid[x]){
         eps.D1[x, g] ~ dnorm(0, sd = sigma.D[x])
         epsG.R[x, g] ~ dnorm(0, sd = sigmaG.R)
+        
+        if(survVarT){
+          epsG.S[x, g] ~ dnorm(0, sd = sigmaG.S)
+        }
       }
     }
     
