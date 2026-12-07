@@ -123,20 +123,24 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
   }
     
   sigmaT.R <- runif(1, 0.05, 0.2)
-  sigmaR.R <- runif(1, 0.05, 0.2)
+  # sigmaR.R <- runif(1, 0.05, 0.2)
+  sigmaG.R <- runif(1, 0.05, 0.2)
   
   # R_year <- matrix(NA, nrow = N_areas, ncol = N_years)
   R_year <- array(NA, dim = c(N_areas, max(N_grid), N_years))
   
   epsT.R <- rep(0, N_years)
   #epsT.R <- rnorm(N_year, 0, sigmaT.R)
-  epsR.R <- matrix(0, nrow = N_areas, ncol = N_years)
+  # epsR.R <- matrix(0, nrow = N_areas, ncol = N_years)
   #epsR.R <- matrix(rnorm(N_areas*N_years, 0, sigmaR.R), nrow = N_areas, ncol = N_years)
+  epsG.R <- matrix(0, nrow = N_areas, ncol = max(N_grid))
 
   for(x in 1:N_areas){
     for(g in 1:N_grid[x]){
     # R_year[x, g, 1:N_years] <- exp(log(Mu.R[x]) + betaR.R[x]*RodentOcc[x, g, 1:N_years] + epsT.R[1:N_years] + epsR.R[x, 1:N_years])
-    R_year[x, g, 1:N_years] <- exp(log(Mu.R[x]) + betaR.R[x]*RodentOcc[x, 1:N_years] + epsT.R[1:N_years] + epsR.R[x, 1:N_years])
+    R_year[x, g, 1:N_years] <- exp(log(Mu.R[x]) + betaR.R[x]*RodentOcc[x, 1:N_years] + epsT.R[1:N_years] + 
+                                     # epsR.R[x, 1:N_years])
+                                     epsG.R[x, g])
     }
   }
   
@@ -353,8 +357,10 @@ simulateInits <- function(nim.data, nim.constants, R_perF, survVarT, fitRodentCo
     Mu.R = Mu.R,
     h.Mu.betaR.R = h.Mu.betaR.R, h.sigma.betaR.R = h.sigma.betaR.R,
     h.Mu.R = h.Mu.R, h.sigma.R = h.sigma.R,
-    sigmaT.R = sigmaT.R, sigmaR.R = sigmaR.R,
-    epsT.R = epsT.R, epsR.R = epsR.R,
+    sigmaT.R = sigmaT.R, sigmaG.R = sigmaG.R,
+    # sigmaR.R = sigmaR.R,
+    epsT.R = epsT.R, epsG.R = epsG.R,
+    # epsR.R = epsR.R,
     epsA.R =  log(Mu.R) - log(h.Mu.R),
     R_year = R_year,
     

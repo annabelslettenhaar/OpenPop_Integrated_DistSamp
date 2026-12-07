@@ -309,12 +309,16 @@ writeModelCode_grid <- function(survVarT, telemetryData){
                                            betaR.R[x]*RodentOcc[x, 1:N_years] +
                                            MTemp_on * betaMTemp * MeanTemp[x, g] +
                                            TempA_on * betaTempA * TempAnom[x, g, 1:N_years] +
-                                           epsT.R[1:N_years] + epsR.R[x, 1:N_years])
+                                           epsT.R[1:N_years] + 
+                                           # epsR.R[x, 1:N_years])
+                                           epsG.R[x, g])
         }else{
           R_year[x, g, 1:N_years] <- exp(log(Mu.R[x]) + 
                                            MTemp_on * betaMTemp * MeanTemp[x, g] +
                                            TempA_on * betaTempA * TempAnom[x, g, 1:N_years] +
-                                           epsT.R[1:N_years] + epsR.R[x, 1:N_years])
+                                           epsT.R[1:N_years] + 
+                                           # epsR.R[x, 1:N_years])
+                                           epsG.R[x, g])
         }
           
         # } 
@@ -375,7 +379,8 @@ writeModelCode_grid <- function(survVarT, telemetryData){
     # Recruitment
     h.sigma.R ~ dunif(0, 5)    
     sigmaT.R ~ dunif(0, 5)
-    sigmaR.R ~ dunif(0, 5)
+    # sigmaR.R ~ dunif(0, 5)
+    sigmaG.R ~ dunif(0, 5)
     
     # Survival 
     h.sigma.S ~ dunif(0, 5)
@@ -416,7 +421,7 @@ writeModelCode_grid <- function(survVarT, telemetryData){
     for(x in 1:N_areas){
       for (t in 1:N_years){
         
-        epsR.R[x, t] ~ dnorm(0, sd = sigmaR.R)
+        # epsR.R[x, t] ~ dnorm(0, sd = sigmaR.R) # Now below at grid cell variation
         epsR.dd[x, t] ~ dnorm(0, sd = sigmaR.dd)
       }
     }
@@ -441,6 +446,7 @@ writeModelCode_grid <- function(survVarT, telemetryData){
     for(x in 1:N_areas){
       for(g in 1:N_grid[x]){
         eps.D1[x, g] ~ dnorm(0, sd = sigma.D[x])
+        epsG.R[x, g] ~ dnorm(0, sd = sigmaG.R)
       }
     }
     

@@ -36,7 +36,9 @@ setupModel <- function(modelCode, customDist,
   
   ## Set parameters to monitor
   params <- c("esw", "p", #"D",
-              "R_year", "Mu.R", "h.Mu.R", "h.sigma.R", "sigmaT.R", "sigmaR.R",
+              "R_year", "Mu.R", "h.Mu.R", "h.sigma.R", "sigmaT.R", 
+              # "sigmaR.R",
+              "sigmaG.R",
               "sigma", "mu.dd", "h.mu.dd", "h.sigma.dd", "sigmaT.dd", "sigmaR.dd",
               "meanDens", "Density",
               "betaMGDD", "betaGDDA", # create toggles for this later
